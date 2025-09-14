@@ -1,10 +1,9 @@
 import os
 import datetime
 import io
+import access
 
-from based.based_values import values
-
-class stack():
+class stack:
     """
     This class needs to use and manage the stack.
     """
@@ -23,7 +22,7 @@ class stack():
         This private func for other classes and funcs inside app.
         """
         stack = None
-        spliter = values().get_stack_spliter()
+        spliter = str(access.TerminalAPI().get_app_properties().get("stack_spliter"))
         try:
             stak = self.get_stack()
             open(self.__get_based_stack_path(), "w").close()
@@ -41,7 +40,7 @@ class stack():
                             break
             elif (type(data) == str):
                 data = str(data)
-                if (data.find(values().get_stack_spliter()) == -1):
+                if (data.find(spliter) == -1):
                     stack.write((f" {spliter}{data}"))
                 else:
                     stack.write((data))
@@ -67,7 +66,7 @@ class stack():
         for line in file:
             if "\n" in line:
                 line = line.replace("\n", "")
-            sp = line.split(values().get_stack_spliter())
+            sp = line.split(str(access.TerminalAPI().get_app_properties().get("stack_spliter")))
             if (len(sp) == 2):
                 res[sp[0]] = sp[1]
         return res
@@ -82,10 +81,10 @@ class stack():
                 f"Stack has not been cleared because password is not correctly. {password}/{self.__get_stack_cleared_password()}")
             return False
 
-class Logger():
+class Logger:
 
     def __new_log_name(self) -> str:
-        return f"{values().get_base_directory()}/Terminal/logs/{str(datetime.datetime.now().year)}-{str(datetime.datetime.now().month)}-{str(datetime.datetime.now().day)}-{str(datetime.datetime.now().hour)}-{str(datetime.datetime.now().minute)}-{str(datetime.datetime.now().second)}"
+        return f"{access.TerminalAPI().get_base_dir()}/logs/{str(datetime.datetime.now().year)}-{str(datetime.datetime.now().month)}-{str(datetime.datetime.now().day)}-{str(datetime.datetime.now().hour)}-{str(datetime.datetime.now().minute)}-{str(datetime.datetime.now().second)}"
 
     def __read_log(self) -> list[str]:
         file_name = stack().get_stack().get("log_name")
@@ -97,31 +96,37 @@ class Logger():
         else:
             return []
 
-    def log(self, message: str):
-        self.createLogDir()
+    def __get_message(self, message: str, prefix: str) -> str:
+        pr = f"[{datetime.datetime.now().hour}:{datetime.datetime.now().minute}:{datetime.datetime.now().second}]"
+        if (prefix not in ["", " ", None]): pr = pr + f" [{prefix}]: {message}\n"
+        else: pr = pr + f": {message}\n"
+        return pr
+
+    def log(self, message: str, prefix: str = ""):
+        self.__createLogDir()
         stackn = stack().get_stack()
-        if (stackn.get("log_name") != "None" or None):
+        if stackn.get("log_name") != "None" or None:
             latest = self.__read_log()
             file = None
             try:
                 file = open(stack().get_stack().get("log_name"), "w+", encoding="UTF-8")
                 for line in latest:
                     file.write((line))
-                file.write((f"[{datetime.datetime.now().hour}:{datetime.datetime.now().minute}:{datetime.datetime.now().second}] {message}\n"))
+                file.write(self.__get_message(message, prefix))
             except:
                 name = self.__new_log_name()
                 file = open(name, "w+", encoding="UTF-8")
-                file.write((f"[{datetime.datetime.now().hour}:{datetime.datetime.now().minute}:{datetime.datetime.now().second}] {message}\n"))
+                file.write(self.__get_message(message, prefix))
                 try:
                     stack().controller({"log_name": name})
                 except:
-                    if (isinstance(file, io.TextIOWrapper)):
+                    if isinstance(file, io.TextIOWrapper):
                         file.close()
                         return None
                     else:
                         return None
             finally:
-                if (isinstance(file, io.TextIOWrapper)):
+                if isinstance(file, io.TextIOWrapper):
                     file.close()
                 else:
                     return None
@@ -129,14 +134,14 @@ class Logger():
             name = self.__new_log_name()
             stack().controller({"log_name": name})
             file = open(name, "w+", encoding="UTF-8")
-            file.write((f"[{datetime.datetime.now().hour}:{datetime.datetime.now().minute}:{datetime.datetime.now().second}] {message}\n"))
+            file.write(self.__get_message(message, prefix))
             file.close()
 
-    def createLogDir(self) -> bool:
-        if (os.path.exists(f"{values().get_base_directory()}/Terminal/logs")):
+    def __createLogDir(self) -> bool:
+        if os.path.exists(f"{access.TerminalAPI().get_base_dir()}/Terminal/logs"):
             return True
         else:
-            os.mkdir(values().get_base_directory())
-            os.mkdir(f"{values().get_base_directory()}/Terminal")
-            os.mkdir(f"{values().get_base_directory()}/Terminal/logs")
+            os.mkdir(access.TerminalAPI().get_base_dir())
+            os.mkdir(f"{access.TerminalAPI().get_base_dir()}/Terminal")
+            os.mkdir(f"{access.TerminalAPI().get_base_dir()}/Terminal/logs")
             return True

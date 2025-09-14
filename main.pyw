@@ -4,26 +4,21 @@ import tkinter
 from atexit import register
 import keyboard
 import sys
-from libs import pyperclip
 
-from backend.funcs.generate_play_space import Generate
-from based.gate import Gate
-from based.Logger import Logger, stack
-from based.based_values import values
-from based.langist import language
+import TerminalAPI
+import pyperclip
 from frontend.Menu.root import mTk
 from frontend.Menu.root import MENUs
-
 import frontend
 
 last_command = ""
 
-class __started():
+class __started:
 
     def __copy_loop(self) -> None:
         global last_command
         while True:
-            if (keyboard.is_pressed("shift+insert")):
+            if keyboard.is_pressed("shift+insert"):
                 pyperclip.copy(last_command)
             else:
                 time.sleep(0.01)
@@ -64,8 +59,8 @@ class __started():
     def start(self):
         """Main func"""
         sys.setrecursionlimit(3000)
-        Gate().check()
         Logger().log("Setting recursion limit to 3000.")
+        TerminalAPI.paths()
         Generate().generate()
         frontend.Menu.root.MENUs = mTk(
             background=values().get_base_menu_bg(),

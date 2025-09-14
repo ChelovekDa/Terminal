@@ -1,0 +1,20 @@
+{
+  "title": "T E R M I N A L",
+  "base_terminal_message": "./terminal_base_message",
+  "author_github_url": "https://github.com/ChelovekDa/Terminal",
+  "game_time_stack_key": "GameTime",
+  "level_name_stack_key": "LevelName",
+  "base_bg": "gray17",
+  "base_terminal_bg": "gray18",
+  "terminal_system_username": "",
+  "menu_bg": "gray17",
+  "stack_spliter": "/*/=",
+  "sizes": [1200, 700],
+  "background_color": "gray17",
+  "list_round_console_lines": [0.7, 0.8, 0.9, 1.0],
+  "menu_title": "T E R M I N A L",
+  "stack_last_level_created_name_key": "lastLevelName",
+  "button_color": "mediumseagreen",
+  "text_color": "limegreen",
+  "username": "$USER5$-G"
+}

@@ -4,13 +4,11 @@ import json
 from os import path
 import datetime
 
-import based
-from based.Logger import stack, Logger
-from based.based_values import values
+import TerminalAPI
 
 names = []
 
-class _based():
+class _based:
 
     def __init__(self, clazz):
         self.clazz = clazz
@@ -21,16 +19,16 @@ class _based():
     def to_dict(self) -> dict:
         pass
 
-class Items():
+class Items:
 
-    def __iter__(self) -> list:
+    def iterable(self) -> list:
         """Return this list of items in room but in list[str] view."""
         lis = []
         for i in range(len(self.items)):
             lis.append(Item().str(self.items[i]))
         return lis
 
-    def __liter__(self) -> list[str]:
+    def lower_iterable(self) -> list[str]:
         """Return this list of items in room but in list[str] view, where everyone from elements in lower register."""
         lis = []
         for i in range(len(self.items)):
@@ -40,13 +38,13 @@ class Items():
     def __init__(self, items: list[_based]):
         self.items = list(items)
 
-    def __getitem__(self, index) -> _based:
+    def get_item(self, index: int) -> _based:
         for i, item in enumerate(self.items):
             if i == index:
                 return item
         return None
 
-    def __len__(self) -> int:
+    def len(self) -> int:
         """Return the length of items list"""
         item = _based(None)
         i = 0
@@ -61,7 +59,7 @@ class Items():
     def remove(self, obj: _based):
         self.items.remove(obj)
 
-class Room():
+class Room:
 
     def __init__(self, items: Items([]) = Items([]), name = "", blocked = False):
         self.items = items
@@ -71,7 +69,7 @@ class Room():
     def set_name(self, name: str):
         self.name = name
 
-class Floor():
+class Floor:
 
     def __init__(self, rooms: list[Room]):
         self.rooms = rooms
@@ -85,11 +83,11 @@ class Floor():
             names.append(room.name)
         return names
 
-    def __contains__(self, room_name: str) -> bool:
+    def contains_room(self, room_name: str) -> bool:
         return room_name in self.__get_room_names()
 
-    def __get__(self, room_name: str) -> Room:
-        if self.__contains__(room_name):
+    def get_room(self, room_name: str) -> Room:
+        if self.contains_room(room_name):
             for room in self.rooms:
                 if (room.name == room_name):
                     return room
@@ -104,7 +102,7 @@ class Building():
     def append(self, obj: Floor):
         self.floors.append(obj)
 
-class Level():
+class Level:
 
     def gen_name(self) -> str:
         return f"NewWorld-{str(datetime.datetime.now().year)}-{str(datetime.datetime.now().month)}-{str(datetime.datetime.now().day)}-{str(datetime.datetime.now().hour)}-{str(datetime.datetime.now().minute)}-{str(datetime.datetime.now().second)}"
@@ -152,10 +150,10 @@ class Level():
                     room_dict = {}
                     room_dict["name"] = room.name
                     room_dict["blocked"] = room.blocked
-                    if (room.items.__len__() != 0):
+                    if (room.items.len() != 0):
                         items = []
-                        for i in range(room.items.__len__()):
-                            obj = room.items.__getitem__(i)
+                        for i in range(room.items.len()):
+                            obj = room.items.get_item(i)
                             if (type(obj) == type(Item().Document())):
                                 items.append({
                                     Item().str(obj): {"type": Item().str(obj), "information": obj.info, "name": obj.name, "important": obj.important}
@@ -174,24 +172,24 @@ class Level():
         return dic
 
     def to_json(self, dic: dict = None):
-        if (dic == None):
+        if dic is None:
             dic = self.str()
         data = dic
 
-        direc = f"{values().get_base_directory()}/Terminal/Levels"
-        if (path.exists(direc)):
-            open(f"{direc}/{self.name}.json", "w").close()
-            with open(f"{direc}/{self.name}.json", "w") as write_file:
+        dir = TerminalAPI.API.API.paths().get_levels_dir()
+        if path.exists(dir):
+            open(f"{dir}/{self.name}.json", "w").close()
+            with open(f"{dir}/{self.name}.json", "w") as write_file:
                 json.dump(dic, write_file)
         else:
-            os.mkdir(direc)
-            with open(f"{direc}/{self.name}.json", "w") as write_file:
+            os.mkdir(dir)
+            with open(f"{dir}/{self.name}.json", "w") as write_file:
                 json.dump(dic, write_file)
 
         open(f"backend/preFiles/app/activate.json", "w").close()
         with open(f"backend/preFiles/app/activate.json", "w") as write_file:
             json.dump(dic, write_file)
-        Logger().log(f"Was been saved a new level without keys set. Site: {self.name}")
+        TerminalAPI.API.Logger().log(f"Was been saved a new level without keys set. Site: {self.name}")
 
     def _set_keys(self):
         data = {}
@@ -234,7 +232,7 @@ class Level():
         open(f"backend/preFiles/app/activate.json", "w").close()
         with open(f"backend/preFiles/app/activate.json", "w") as write_file:
             json.dump(data, write_file)
-        Logger().log(f"Was been saved a new level with key set and lock rooms. Site: {self.name}")
+        TerminalAPI.API.Logger().log(f"Was been saved a new level with key set and lock rooms. Site: {self.name}")
 
 class Item():
 
@@ -427,13 +425,13 @@ class Generate():
             level.append(build)
         level.to_json()
         level._set_keys()
-        stack().controller({values().get_base_level_name_stack_cont(): level.name})
+        TerminalAPI.API.API().controller({TerminalAPI.API.API().get_app_properties().get("level_name_stack_key"): level.name})
         return level
 
     def __init__(self, difficulty: int = 2, name: str = ""):
         self.dif = difficulty
         self.seed = self.__generate_new_seed()
-        self.Logger = based.gate.Logger()
+        self.Logger = TerminalAPI.API.Logger()
         self.name = name
 
 

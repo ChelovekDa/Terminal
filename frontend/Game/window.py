@@ -1,22 +1,24 @@
 import tkinter
 from tkinter import ttk
 
-from based.Logger import Logger
-from based.based_values import values
+import TerminalAPI
 
-class Tk():
+class Tk:
     ROOT = tkinter.Tk
 
-    def __init__(self, background: str = "", terminal_bg: str = values().get_base_terminal_bg(), title: str = "", sizes: list[int] = []):
-        if (background == ""):
-            background = values().get_base_background_color()
+    def __init__(self,
+                 background: str = None,
+                 terminal_bg: str = TerminalAPI.API.API().get_app_properties().get("gray18"),
+                 title: str = "",
+                 sizes: list[int] = []):
+        if background is None: background = TerminalAPI.API.API().get_app_properties().get("background_color")
         self.background = background
         self.title = title
-        if (len(sizes) == 2):
+        if len(sizes) == 2:
             for i in range(len(sizes)):
                 sizes[i] = self.__to_int(str(sizes[i]))
         else:
-            sizes = values().get_base_sizes()
+            sizes = TerminalAPI.API.API().get_app_properties().get("sizes")
         self.sizes = sizes
         self.listbox = tkinter.Listbox
         self.entry = tkinter.Text
@@ -31,7 +33,7 @@ class Tk():
         try:
             return int(str)
         except:
-            Logger().log(f"The size of window is not int. The window will be made to square form. Arg: \"{str}\"")
+            TerminalAPI.API.Logger().log(f"The size of window is not int. The window will be made to square form. Arg: \"{str}\"")
             return 600
 
     def on_scroll(self, *args):
@@ -48,7 +50,7 @@ class Tk():
         root.geometry('%dx%d+%d+%d' % (self.sizes[0], self.sizes[1], (root.winfo_screenwidth() / 2) - (self.sizes[0] / 2), (root.winfo_screenheight() / 2) - (self.sizes[1] / 2)))
         root.resizable(width=False, height=False)
 
-        self.listbox = tkinter.Listbox(listvariable=self.__strippers(values().get_base_terminal_message()), background=self.background, font=("Better VCR", 12), foreground="springgreen3", activestyle="none")
+        self.listbox = tkinter.Listbox(listvariable=self.__strippers(TerminalAPI.API.API().get_app_properties().get("")), background=self.background, font=("Better VCR", 12), foreground="springgreen3", activestyle="none")
         self.listbox.bind("<<ListboxSelect>>", lambda x: self.listbox.selection_clear(0, tkinter.END))
         self.listbox.pack(side="left", fill="both", expand=1)
         scrollbar = ttk.Scrollbar(orient="vertical", command=self.on_scroll, takefocus=False)

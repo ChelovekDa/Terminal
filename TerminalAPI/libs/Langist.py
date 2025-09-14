@@ -1,8 +1,7 @@
 import json
 import os.path
-
-from based.Logger import Logger, stack
-from based.based_values import values
+from Logger import Logger, stack
+import access
 
 class _langs():
 
@@ -11,12 +10,12 @@ class _langs():
             return str(key)
 
     def __getstate__(self) -> dict[str: list[str]]:
-        path = f"{values().get_base_resources_directory()}/langs"
+        path = f"{access.TerminalAPI().get_base_dir()}/Resources/langs"
         if (os.path.exists(path)):
             lst = os.listdir(path)
             if (len(lst) == 0):
                 Logger().log(f"Was appeared a error because language directory is empty!")
-                raise LanguageException
+                raise _LanguageException
             else:
                 languages = {}
                 for dir in lst:
@@ -38,19 +37,19 @@ class _langs():
                         continue
                 if (len(languages.keys()) == 0):
                     Logger().log("No one language not be imported!")
-                    raise LanguageException
+                    raise _LanguageException
                 else:
                     return languages
         else:
             Logger().log("No one language not be imported!")
-            raise LanguageException
+            raise _LanguageException
 
-class LanguageException(BaseException):
+class _LanguageException(BaseException):
 
     def __init__(self, *args):
         super().__init__(*args)
 
-class ItemLanguageException(BaseException):
+class _ItemLanguageException(BaseException):
 
     def __init__(self, *args):
         super().__init__(*args)
@@ -71,8 +70,8 @@ class language:
             if (self.lan in value):
                 self.lan = value[0]
                 del value
-                self.base_path = f"{values().get_base_resources_directory()}/langs/{key}"
-                return f"{values().get_base_resources_directory()}/langs/{key}"
+                self.base_path = f"{access.TerminalAPI().get_base_dir()}/Resources/langs/{key}"
+                return f"{access.TerminalAPI().get_base_dir()}/Resources/langs/{key}"
         return None
 
     def set_lang(self, lan: str):
@@ -80,8 +79,8 @@ class language:
         self.__check()
         if len(self.base_path) == 0:
             Logger().log(f"System cant set \"{lan}\" language because he is not be found.")
-            raise LanguageException
-        path = values().get_base_resources_directory()
+            raise _LanguageException
+        path = f"{access.TerminalAPI().get_base_dir()}/Resources"
         if (os.path.exists(path)):
             open((path + "/language.txt"), "w+").close()
             f = open((path + "/language.txt"), "w+")
@@ -98,7 +97,7 @@ class language:
         """
         :return: the first element of list who language set now
         """
-        path = values().get_base_resources_directory()
+        path = f"{access.TerminalAPI().get_base_dir()}/Resources"
         if (os.path.exists(path + "/language.txt")):
             f = open((path + "/language.txt"), "r")
             file = list(f.readlines())[0].replace("\n", "")
@@ -111,7 +110,7 @@ class language:
 
     def __getitem__(self, item: str, args: dict = None) -> list[str]:
         self.lan = self.get_lang()
-        base_path = f"{values().get_base_resources_directory()}/langs/{self.lan}"
+        base_path = f"{access.TerminalAPI().get_base_dir()}/Resources/langs/{self.lan}"
         with open(f"{base_path}/common.json", "r", encoding="utf-8") as read_file:
             data = json.load(read_file)
         common_data = dict(data)
@@ -137,7 +136,7 @@ class language:
                     message[i] = message[i].replace("\n", "")
             del path
             return message
-        raise ItemLanguageException
+        raise _ItemLanguageException
 
 
 

@@ -12,7 +12,4 @@ Are been used these libraries:
     - github-content-downloader 0.1.3 (by soykot2910)
     Pypi source: https://pypi.org/project/github-content-downloader/
 
-    - pyperclip 1.9.0
-    Pypi source: https://pypi.org/project/pyperclip/ (by AlSweigart)
-
 Thanks to these authors for this beautiful libraries.
